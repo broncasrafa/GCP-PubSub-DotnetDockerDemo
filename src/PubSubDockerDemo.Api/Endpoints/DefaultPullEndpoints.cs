@@ -1,18 +1,19 @@
 ﻿using PubSubDockerDemo.Api.Models;
 using PubSubDockerDemo.PubSub;
+using PubSubDockerDemo.PubSub.Pull;
 
 namespace PubSubDockerDemo.Api.Endpoints;
 
-public static class DefaultEndpoints
+public static class DefaultPullEndpoints
 {
-    public static IEndpointRouteBuilder MapDefaultEndpoints(this IEndpointRouteBuilder builder)
+    public static IEndpointRouteBuilder MapDefaultPullEndpoints(this IEndpointRouteBuilder builder)
     {
-        var routes = builder.MapGroup("api/publish-docker").WithTags("PublicarMensagens");
+        var routes = builder.MapGroup("api/docker/pubsub/pull").WithTags("PublicarMensagens");
 
         routes.MapGet("/", ApiInfo)
-            .WithName("Info")
-            .WithDescription("Endpoint default com as informações da api")
-            .WithSummary("Endpoint default com as informações da api");
+            .WithName("InfoPull")
+            .WithDescription("Endpoint default com as informações do modo PULL")
+            .WithSummary("Endpoint default com as informações do modo PULL");
 
         routes.MapPost("/pedidos/publicar", PublishMessage)
             .WithName("PublicarPedidoCriado")
@@ -30,12 +31,12 @@ public static class DefaultEndpoints
     private async static Task<IResult> ApiInfo()
         => Results.Ok(new
         {
-            application = "PubSubDockerDemo.Api",
+            application = "PubSubDockerDemo.Api - Pull",
             status = "running",
             endpoints = new[]
                 {
-                    "POST /pedidos/publicar",
-                    "POST /pedidos/publicar-fake"
+                    "POST /api/docker/pubsub/pull/pedidos/publicar",
+                    "POST /api/docker/pubsub/pull/pedidos/publicar-fake"
                 }
         });
 

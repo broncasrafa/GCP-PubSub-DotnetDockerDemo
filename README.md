@@ -6,6 +6,485 @@ O objetivo é permitir o desenvolvimento e debug local de consumidores Pub/Sub s
 
 ---
 
+---
+
+# Modos de execução: Pull e Push
+
+Este projeto suporta dois modelos de consumo do Pub/Sub:
+
+```text
+Pull:
+    O Worker busca mensagens na subscription.
+
+Push:
+    O Pub/Sub chama um endpoint HTTP da API.
+```
+
+---
+
+## Diferença entre Pull e Push
+### Pull
+No modelo pull, o consumidor é o projeto:
+```text 
+No modelo pull, o consumidor é o projeto:
+```
+O Worker usa `SubscriberClient` para buscar mensagens na subscription.
+Fluxo:
+```text
+API
+  -> publica no tópico pull
+      -> Pub/Sub Emulator
+          -> Worker busca a mensagem
+              -> breakpoint no Worker
+```
+Exemplo:
+```text
+Topic:
+    pedido-criado-topic
+
+Subscription:
+    pedido-criado-worker-sub
+
+Consumer:
+    PubSubDockerDemo.Worker
+```
+
+---
+### Push
+No modelo push, o consumidor é um endpoint HTTP da API.
+
+O Pub/Sub entrega a mensagem fazendo um `POST` no endpoint configurado na push subscription.
+
+Fluxo:
+```text
+API
+  -> publica no tópico push
+      -> Pub/Sub Emulator
+          -> Push Subscription
+              -> POST /pubsub-push/pedidos/criados
+                  -> breakpoint na API
+```
+Exemplo
+```text
+Topic:
+    pedido-criado-push-topic
+
+Push Subscription:
+    pedido-criado-push-sub
+
+Push Endpoint:
+    /pubsub-push/pedidos/criados
+
+Consumer:
+    PubSubDockerDemo.Api
+```
+
+---
+
+## Endpoints para Pull
+Os endpoints do modo pull publicam no tópico usado pelo Worker.
+
+### Publicar mensagem customizada no tópico pull
+```http
+POST /pedidos/publicar
+```
+Body:
+```json
+{
+  "pedidoId": "11111111-1111-1111-1111-111111111111",
+  "clienteId": "22222222-2222-2222-2222-222222222222",
+  "valor": 250.75,
+  "origem": "swagger-api-pull"
+}
+```
+### Publicar mensagem fake no tópico pull
+```http
+POST /pedidos/publicar-fake
+```
+Esse endpoint publica no tópico:
+```text
+pedido-criado-topic
+```
+A mensagem será consumida pela subscription:
+```text
+pedido-criado-worker-sub
+```
+
+E processada pelo projeto:
+```text
+PubSubDockerDemo.Worker
+```
+---
+
+## Endpoints para Push
+Os endpoints do modo push usam um tópico separado, exclusivo para push.
+
+### Publicar mensagem fake no tópico push
+```http
+POST /pedidos/publicar-push-fake
+```
+Esse endpoint publica no tópico:
+```text
+pedido-criado-push-topic
+```
+A mensagem será entregue pela push subscription:
+```text
+pedido-criado-push-sub
+```
+Para o endpoint consumidor:
+```http
+POST /pubsub-push/pedidos/criados
+```
+---
+
+### Endpoint consumidor push
+```http
+POST /pubsub-push/pedidos/criados
+```
+Esse endpoint não é chamado manualmente no fluxo normal.
+
+Ele é chamado automaticamente pelo Pub/Sub Emulator quando uma mensagem é publicada no tópico push.
+
+O endpoint recebe um envelope do Pub/Sub, onde o payload real fica em Base64 dentro de:
+```json
+{
+  "message": {
+    "data": "..."
+  }
+}
+```
+A API precisa:
+```text
+1. Receber o envelope.
+2. Ler message.data.
+3. Converter Base64 para JSON.
+4. Desserializar para PedidoCriadoEvent.
+5. Processar a mensagem.
+6. Retornar HTTP 2xx em caso de sucesso.
+```
+No modelo push, o ACK é definido pela resposta HTTP:
+```text
+HTTP 2xx:
+    Pub/Sub entende como sucesso.
+
+HTTP 4xx/5xx ou timeout:
+    Pub/Sub entende como falha e pode tentar entregar novamente.
+```
+---
+
+## Como rodar o modo Pull
+Use este modo quando quiser debugar o projeto:
+```text
+PubSubDockerDemo.Worker
+```
+
+### 1. Subir API e Pub/Sub Emulator no Docker
+
+Na raiz do projeto:
+```cmd
+docker compose up -d --build
+```
+Isso sobe:
+```text
+pubsub-docker-demo-emulator
+pubsub-docker-demo-api
+```
+A API ficará disponível em:
+```text
+http://localhost:5044/swagger
+```
+---
+
+### 2. Rodar o Worker pelo Visual Studio
+
+No Visual Studio, defina como Startup Project:
+```text
+PubSubDockerDemo.Worker
+```
+Use o profile:
+```text
+Worker Debug Local
+```
+O Worker deve apontar para:
+```text
+127.0.0.1:8085
+```
+Exemplo de variáveis:
+```json
+{
+  "DOTNET_ENVIRONMENT": "Development",
+  "PUBSUB_EMULATOR_HOST": "127.0.0.1:8085",
+  "PUBSUB_PROJECT_ID": "local-project",
+  "PubSub__UseEmulator": "true",
+  "PubSub__ProjectId": "local-project",
+  "PubSub__TopicId": "pedido-criado-topic",
+  "PubSub__SubscriptionId": "pedido-criado-worker-sub",
+  "PubSub__EmulatorHost": "127.0.0.1:8085"
+}
+```
+---
+
+### 3. Colocar breakpoint no Worker
+Arquivo:
+```text
+src/PubSubDockerDemo.Worker/WorkerConsumer.cs
+```
+
+Métodos recomendados:
+```csharp
+HandleMessageAsync(...)
+ou
+ProcessarPedidoCriadoAsync(...)
+```
+---
+
+### 4. Publicar mensagem pelo Swagger
+Acesse:
+```text
+http://localhost:5044/swagger
+```
+Execute:
+```http
+POST /pedidos/publicar-fake
+```
+Fluxo esperado:
+```text
+Swagger
+  -> API no Docker
+      -> pedido-criado-topic
+          -> pedido-criado-worker-sub
+              -> Worker local em debug
+```
+O breakpoint deve cair no Worker.
+
+---
+
+## Como rodar o modo Push
+Use este modo quando quiser debugar o endpoint consumidor da API:
+```http
+POST /api/docker/pubsub/push/pedidos/criados
+```
+No modo push, o Worker não participa do fluxo.
+
+---
+
+### 1. Subir somente o Pub/Sub Emulator no Docker
+Na raiz do projeto:
+```cmd
+docker compose up -d pubsub-emulator
+```
+Isso sobe apenas o emulator:
+```text
+pubsub-docker-demo-emulator
+```
+---
+
+### 2. Rodar a API pelo Visual Studio
+
+No Visual Studio, defina como Startup Project:
+```text
+PubSubDockerDemo.Api
+```
+Use o profile da API.
+
+A API deve rodar localmente em:
+```text
+http://localhost:5044
+```
+ou:
+```text
+https://localhost:7044
+```
+Para o fluxo push local, prefira HTTP:
+```text
+http://localhost:5044
+```
+---
+
+### 3. Configurar o Push Endpoint
+
+Como o Pub/Sub Emulator está dentro do Docker e a API está rodando no host pelo Visual Studio, a push subscription deve apontar para:
+```text
+http://host.docker.internal:5044/api/docker/pubsub/push/pedidos/criados
+```
+Exemplo de configuração local:
+```json
+{
+  "PubSub": {
+    "UseEmulator": true,
+    "ProjectId": "local-project",
+
+    "TopicId": "pedido-criado-topic",
+    "SubscriptionId": "pedido-criado-worker-sub",
+
+    "PushTopicId": "pedido-criado-push-topic",
+    "PushSubscriptionId": "pedido-criado-push-sub",
+    "PushEndpoint": "http://host.docker.internal:5044/api/docker/pubsub/push/pedidos/criados",
+
+    "EmulatorHost": "127.0.0.1:8085"
+  }
+}
+```
+---
+
+### 4. Colocar breakpoint na API
+
+Arquivo:
+```text
+src/PubSubDockerDemo.Api/Program.cs
+```
+Endpoint:
+```csharp
+app.MapPost("/pedidos/criados", ...)
+```
+Coloque o breakpoint dentro desse endpoint.
+
+---
+
+### 5. Publicar mensagem no tópico push
+
+Acesse o Swagger da API local:
+```text
+http://localhost:5044/swagger
+```
+Execute:
+```http
+POST /pedidos/publicar-push-fake
+```
+Fluxo esperado:
+```text
+Swagger
+  -> API local publica no tópico push
+      -> pedido-criado-push-topic
+          -> pedido-criado-push-sub
+              -> Pub/Sub Emulator faz POST na API
+                  -> /pubsub-push/pedidos/criados
+                      -> breakpoint na API
+```
+
+---
+
+## Resumo dos modos
+
+### Pull
+```text
+docker compose up -d --build
+Visual Studio -> Startup Project: PubSubDockerDemo.Worker
+Swagger -> POST /pedidos/publicar-fake
+Breakpoint -> WorkerConsumer
+```
+Uso principal:
+```text
+Debug de Worker consumidor.
+```
+
+---
+
+### Push
+```text
+docker compose up -d pubsub-emulator
+Visual Studio -> Startup Project: PubSubDockerDemo.Api
+Swagger -> POST /pedidos/publicar-push-fake
+Breakpoint -> /pubsub-push/pedidos/criados
+```
+Uso principal:
+```text
+Debug de endpoint consumidor push.
+```
+
+---
+
+### Observação importante sobre Docker
+
+Quando a API roda dentro do Docker, ela acessa o emulator por:
+```text
+pubsub-emulator:8085
+```
+
+Quando a API ou Worker rodam no Visual Studio, eles acessam o emulator por:
+```text
+127.0.0.1:8085
+```
+
+Quando o Pub/Sub Emulator no Docker precisa chamar uma API rodando no Visual Studio, ele usa:
+```text
+host.docker.internal
+```
+
+Por isso, no modo push com API local, o endpoint correto é:
+```text
+http://host.docker.internal:5044/pubsub-push/pedidos/criados
+```
+
+---
+
+### Quando usar cada modo
+
+Use Pull quando o consumidor real for um Worker, Console Application ou BackgroundService.
+```text
+Exemplo:
+    API publica evento.
+    Worker consome evento.
+```
+
+Use Push quando o consumidor real for um endpoint HTTP.
+```text
+Exemplo:
+    API publica evento.
+    Pub/Sub chama outro endpoint HTTP.
+```
+
+---
+
+### Relação com Terraform
+
+Em ambiente real, o Terraform pode continuar responsável por criar:
+```text
+- tópicos
+- subscriptions pull
+- subscriptions push
+- IAM
+- service accounts
+- dead letter topics
+- retry policies
+```
+
+No ambiente local, o projeto usa seeders para criar os recursos no Pub/Sub Emulator:
+```text
+PubSubSeeder:
+    cria recursos do modo pull.
+
+PubSubPushSeeder:
+    cria recursos do modo push.
+```
+
+Essa separação é intencional:
+```text
+Terraform:
+    infraestrutura real na GCP.
+
+Seeders locais:
+    infraestrutura fake no Pub/Sub Emulator para debug.
+```
+
+O importante é manter os nomes locais alinhados com os nomes reais sempre que possível.
+
+Exemplo:
+```text
+Terraform real:
+    faturamento-pedido-criado
+    faturamento-pedido-criado-worker-sub
+    faturamento-pedido-criado-push-sub
+
+Local emulator:
+    mesmos nomes ou nomes equivalentes
+```
+
+Isso facilita reproduzir localmente o comportamento dos consumidores sem depender da GCP real.
+
+---
+
+
 ## Estrutura com Minimal API
 
 ### Objetivo

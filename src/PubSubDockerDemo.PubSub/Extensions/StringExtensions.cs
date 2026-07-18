@@ -1,8 +1,8 @@
 ﻿using System.Text.Json;
 
-namespace PubSubDockerDemo.Worker.Extensions;
+namespace PubSubDockerDemo.PubSub.Extensions;
 
-internal static class StringExtensions
+public static class StringExtensions
 {
     private static readonly JsonSerializerOptions _jsonSerializerOptions = new() 
     { 

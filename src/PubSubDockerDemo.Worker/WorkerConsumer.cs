@@ -2,6 +2,7 @@ using System.Text.Json;
 using Google.Api.Gax;
 using Google.Cloud.PubSub.V1;
 using PubSubDockerDemo.PubSub;
+using PubSubDockerDemo.PubSub.Extensions;
 using PubSubDockerDemo.Worker.Extensions;
 
 using Spectre.Console;

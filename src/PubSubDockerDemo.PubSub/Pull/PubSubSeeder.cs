@@ -1,10 +1,12 @@
 using Google.Api.Gax;
 using Google.Api.Gax.Grpc;
 using Google.Cloud.PubSub.V1;
+
 using Grpc.Core;
+
 using Spectre.Console;
 
-namespace PubSubDockerDemo.PubSub;
+namespace PubSubDockerDemo.PubSub.Pull;
 
 public sealed class PubSubSeeder
 {

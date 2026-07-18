@@ -1,36 +1,21 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Google.Api.Gax;
 using Google.Cloud.PubSub.V1;
 using Google.Protobuf;
-using Spectre.Console;
 
-namespace PubSubDockerDemo.PubSub;
+namespace PubSubDockerDemo.PubSub.Push;
 
-public sealed class PubSubPublisher
+public sealed class PubSubPushPublisher
 {
     private readonly PubSubOptions _options;
 
-    public PubSubPublisher(PubSubOptions options) => _options = options;
-
-    public async Task<string> PublishPedidoCriadoAsync(CancellationToken cancellationToken)
-    {
-        var evento = new PedidoCriadoEvent
-        {
-            PedidoId = Guid.NewGuid(),
-            ClienteId = Guid.NewGuid(),
-            Valor = 159.90m,
-            CriadoEm = DateTime.UtcNow,
-            Origem = "publisher-console"
-        };
-
-        return await PublishPedidoCriadoAsync(evento, cancellationToken);
-    }
+    public PubSubPushPublisher(PubSubOptions options) => _options = options;
 
     public async Task<string> PublishPedidoCriadoAsync(PedidoCriadoEvent evento, CancellationToken cancellationToken)
     {
         _options.ApplyEnvironmentVariables();
 
-        var topicName = TopicName.FromProjectTopic(_options.ProjectId, _options.TopicId);
+        var topicName = TopicName.FromProjectTopic(_options.ProjectId, _options.PushTopicId);
 
         var publisher = await new PublisherClientBuilder
         {
@@ -45,10 +30,6 @@ public sealed class PubSubPublisher
         message.Attributes.Add("source", evento.Origem);
 
         var messageId = await publisher.PublishAsync(message);
-
-        Console.WriteLine();
-        AnsiConsole.MarkupLine($"[#AF8700][[PubSubPublisher]][/] Mensagem publicada com sucesso. MessageId: {messageId}");
-        Console.WriteLine(json);
 
         await publisher.ShutdownAsync(cancellationToken);
 
