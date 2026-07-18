@@ -1,0 +1,28 @@
+{
+  "profiles": {
+    "1 - Seed PubSub Local": {
+      "commandName": "Project",
+      "commandLineArgs": "seed",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "PUBSUB_EMULATOR_HOST": "localhost:8085"
+      }
+    },
+    "2 - Worker Debug Local": {
+      "commandName": "Project",
+      "commandLineArgs": "worker",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "PUBSUB_EMULATOR_HOST": "localhost:8085"
+      }
+    },
+    "3 - Publish Message Local": {
+      "commandName": "Project",
+      "commandLineArgs": "publish",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "PUBSUB_EMULATOR_HOST": "localhost:8085"
+      }
+    }
+  }
+}

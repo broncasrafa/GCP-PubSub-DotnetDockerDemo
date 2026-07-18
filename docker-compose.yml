@@ -1,0 +1,33 @@
+services:
+  pubsub-emulator:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    container_name: pubsub-docker-demo-emulator
+    command: >
+      gcloud beta emulators pubsub start
+      --project=local-project
+      --host-port=0.0.0.0:8085
+    ports:
+      - "8085:8085"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/PubSubDockerDemo.Api/Dockerfile
+    container_name: pubsub-docker-demo-api
+    depends_on:
+      - pubsub-emulator
+    ports:
+      - "5044:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+
+      PUBSUB_EMULATOR_HOST: pubsub-emulator:8085
+      PUBSUB_PROJECT_ID: local-project
+
+      PubSub__UseEmulator: "true"
+      PubSub__ProjectId: local-project
+      PubSub__TopicId: pedido-criado-topic
+      PubSub__SubscriptionId: pedido-criado-worker-sub
+      PubSub__EmulatorHost: pubsub-emulator:8085

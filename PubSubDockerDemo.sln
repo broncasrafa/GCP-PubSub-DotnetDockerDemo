@@ -1,0 +1,84 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.7.11919.86 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PubSubDockerDemo.Console", "src\PubSubDockerDemo.Console\PubSubDockerDemo.Console.csproj", "{5E88C66E-A251-4D94-8F3E-447BE2C34CA5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		.dockerignore = .dockerignore
+		.gitignore = .gitignore
+		Directory.Build.props = Directory.Build.props
+		docker-compose.yml = docker-compose.yml
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PubSubDockerDemo.Api", "src\PubSubDockerDemo.Api\PubSubDockerDemo.Api.csproj", "{8CFD5036-8C0A-458D-A204-1560629EC9D9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{25DD4348-5C57-4B8B-8CF5-CE3FBC040691}"
+	ProjectSection(SolutionItems) = preProject
+		scripts\01-start-emulator.cmd = scripts\01-start-emulator.cmd
+		scripts\01-start-emulator.ps1 = scripts\01-start-emulator.ps1
+		scripts\02-seed.cmd = scripts\02-seed.cmd
+		scripts\02-seed.ps1 = scripts\02-seed.ps1
+		scripts\03-worker.cmd = scripts\03-worker.cmd
+		scripts\03-worker.ps1 = scripts\03-worker.ps1
+		scripts\04-publish.cmd = scripts\04-publish.cmd
+		scripts\04-publish.ps1 = scripts\04-publish.ps1
+		scripts\05-api.bat = scripts\05-api.bat
+		scripts\06-call-api-publish-fake.bat = scripts\06-call-api-publish-fake.bat
+		scripts\build.bat = scripts\build.bat
+		scripts\stop-emulator.cmd = scripts\stop-emulator.cmd
+		scripts\stop-emulator.ps1 = scripts\stop-emulator.ps1
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{E51981C4-7AD1-4EF6-AE7E-F81EAC1999DA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PubSubDockerDemo.Publisher", "src\PubSubDockerDemo.Publisher\PubSubDockerDemo.Publisher.csproj", "{899A4BB3-5F21-A132-FC2D-7E5585CED98C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PubSubDockerDemo.PubSub", "src\PubSubDockerDemo.PubSub\PubSubDockerDemo.PubSub.csproj", "{47884A15-6794-ACD0-C245-0EF9D3B2FDDF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PubSubDockerDemo.Worker", "src\PubSubDockerDemo.Worker\PubSubDockerDemo.Worker.csproj", "{BD0031B9-49DF-D7D3-341C-DB81300F58B8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5E88C66E-A251-4D94-8F3E-447BE2C34CA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E88C66E-A251-4D94-8F3E-447BE2C34CA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E88C66E-A251-4D94-8F3E-447BE2C34CA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E88C66E-A251-4D94-8F3E-447BE2C34CA5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8CFD5036-8C0A-458D-A204-1560629EC9D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8CFD5036-8C0A-458D-A204-1560629EC9D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8CFD5036-8C0A-458D-A204-1560629EC9D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8CFD5036-8C0A-458D-A204-1560629EC9D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{899A4BB3-5F21-A132-FC2D-7E5585CED98C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{899A4BB3-5F21-A132-FC2D-7E5585CED98C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{899A4BB3-5F21-A132-FC2D-7E5585CED98C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{899A4BB3-5F21-A132-FC2D-7E5585CED98C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{47884A15-6794-ACD0-C245-0EF9D3B2FDDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{47884A15-6794-ACD0-C245-0EF9D3B2FDDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47884A15-6794-ACD0-C245-0EF9D3B2FDDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{47884A15-6794-ACD0-C245-0EF9D3B2FDDF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD0031B9-49DF-D7D3-341C-DB81300F58B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD0031B9-49DF-D7D3-341C-DB81300F58B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD0031B9-49DF-D7D3-341C-DB81300F58B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD0031B9-49DF-D7D3-341C-DB81300F58B8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5E88C66E-A251-4D94-8F3E-447BE2C34CA5} = {E51981C4-7AD1-4EF6-AE7E-F81EAC1999DA}
+		{8CFD5036-8C0A-458D-A204-1560629EC9D9} = {E51981C4-7AD1-4EF6-AE7E-F81EAC1999DA}
+		{25DD4348-5C57-4B8B-8CF5-CE3FBC040691} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{899A4BB3-5F21-A132-FC2D-7E5585CED98C} = {E51981C4-7AD1-4EF6-AE7E-F81EAC1999DA}
+		{47884A15-6794-ACD0-C245-0EF9D3B2FDDF} = {E51981C4-7AD1-4EF6-AE7E-F81EAC1999DA}
+		{BD0031B9-49DF-D7D3-341C-DB81300F58B8} = {E51981C4-7AD1-4EF6-AE7E-F81EAC1999DA}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6A373C4F-CCBB-40BB-B866-DE946972C1B0}
+	EndGlobalSection
+EndGlobal
